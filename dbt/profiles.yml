@@ -2,8 +2,8 @@ ebury_dbt:
   outputs:
     dev:
       type: postgres
-      host: 127.0.0.1
-      port: 5433
+      host: "{{ env_var('DWH_POSTGRES_HOST', '127.0.0.1') }}"
+      port: "{{ env_var('DWH_POSTGRES_PORT', '5433') | int }}"
       user: "{{ env_var('DWH_POSTGRES_USER') }}"
       password: "{{ env_var('DWH_POSTGRES_PASSWORD') }}"
       dbname: "{{ env_var('DWH_POSTGRES_DB') }}"
