@@ -11,7 +11,7 @@
 
 ### Design Overview
 
-1. **Platform Setup**: The entire environment is containerized using Docker Compose, which includes Airflow, PostgreSQL databases, and necessary dependencies. The following considerations were taking on following best practices for governance: 
+**Platform Setup**: The entire environment is containerized using Docker Compose, which includes Airflow, PostgreSQL databases, and necessary dependencies. The following considerations were taking on following best practices for governance: 
 
 **Access Control**:
 - The raw data is isolated with a dedicated user with read and write permission to the `raw` schema only.
@@ -19,8 +19,9 @@
 - Further users could be created for specific purposes, considering a RBAC approach to access the data warehouse schemas. My suggested approach would be creating users (roles as they're the same thing in Postgres) for each schema, as an example the for the RAW schema, two roles as `raw_w` and `raw_r` could be created and then both of them be assigned to the `loader` role. Same principle could apply to other analytics schemas, this way it's easier to create isolation, everyone receives `core_r` role, but only the marketing team receives `marketing_rw` role, and so on.
 
 
+**Data Ingestion**: 
 
-2. **Data Ingestion**: A sample CSV file (`customer_transactions.csv`) is ingested into the `raw` schema of the `postgres-dwh` database using an Airflow DAG (`csv_to_postgres`). The DAG reads the CSV from local filesystem, and is already prepared to read from S3 if needed, then loading into PostgreSQL using COPY for efficiency and better performance. 
+A sample CSV file (`customer_transactions.csv`) is ingested into the `raw` schema of the `postgres-dwh` database using an Airflow DAG (`csv_to_postgres`). The DAG reads the CSV from local filesystem, and is already prepared to read from S3 if needed, then loading into PostgreSQL using COPY for efficiency and better performance. 
 
 Other methods were considered, such as using dlt (data load tool) or even a custom pipeline with duckdb. These methods would be prefered if some data processing is needed before loading the data, such as data validation, cleaning or transformation. 
 
@@ -32,9 +33,11 @@ If the table already exists, it ingests the data directly with a COPY command, a
 
 Once completed successfully, it triggers the dbt dag to start the transformation process downstream. This simulates an event-driven architecture, where data ingestion events trigger subsequent processing steps if needed. Other methods could be considered such as Airflow sensors or external triggers. In more complex cases with multiple data sources Airflow asset aware scheduling or even managing the pipeline with Step Functions could be considered.
 
-3. **Data Transformation**: A second Airflow DAG (`dbt_dag`) runs dbt commands to transform and model the ingested data. The dbt project is configured to connect to the `postgres-dwh` database and perform the necessary transformations. Following the dbt best practices, the models are organized into staging and marts layers, with macros for data cleaning and reusability.
+**Data Transformation**: 
 
-3.1 **dbt Models**:
+A second Airflow DAG (`dbt_dag`) runs dbt commands to transform and model the ingested data. The dbt project is configured to connect to the `postgres-dwh` database and perform the necessary transformations. Following the dbt best practices, the models are organized into staging and marts layers, with macros for data cleaning and reusability.
+
+**dbt Models**:
 - **Staging Layer**: Raw data is cleaned and standardized. In this step, the data types are adjusted using custom dbt macros (`text_to_numeric` handles symbols and text within expected numeric columns and converts to the target numeric type, `text_to_date` detects and converts multiple date formats like YYYY-MM-DD and DD-MM-YYYY). These macros ensure reusability across models and safely handle data quality issues - when values cannot be converted, they return NULL. The project also uses `dbt_utils` and `dbt_expectations` packages for testing and common patterns.
 
 - **Marts Layer**: Business logic is applied to create final tables for reporting. The following dimensional model was created:
@@ -43,9 +46,8 @@ Once completed successfully, it triggers the dbt dag to start the transformation
    - The fact table fixes the remaining issues, such as missing values and flags data quality issues for further review.
    - The dimension tables get unique records for each entity, and create few extra attrbutes for better analysis, such as registration_date in customers and first_transaction_date and pricing in products. Usually the registration could be a fact itself, as it's an event that could be monitored, but due to the simplicity of the data, it was added as an attribute.
 
-Other considerated data modelling approached considered was the Entity Centric Modeling, which would create not fact and dimensions, but model the entities around the business process. For the given data, the entities identified would be Customers, Products, and Orders. Around these entities, metrics would be already created, as an example, for customers it could be first purchase, total spent, average order value, products and so on. It's possible to derive this model from the dimensional model, as these entities related tables could be considered as OBT derived from a traditional star schema.
+Other data modelling approach considered was the Entity Centric Modeling, which would create not actual facts and dimensions, but model the entities around the business process. For the given data, the entities identified would be Customers, Products, and Orders. Around these entities, metrics would be already created, as an example, for customers, it could be first purchase, total spent, average order value, products and so on. It's possible to derive this data from the dimensional model itself, as these entities related tables could be considered as OBT derived from a traditional star schema.
  
-
 
 ## Project Structure
 
