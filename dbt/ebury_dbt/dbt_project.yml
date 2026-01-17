@@ -1,0 +1,39 @@
+name: 'ebury_dbt'
+version: '1.0.0'
+config-version: 2
+
+profile: 'ebury_dbt'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+tests:
+  ebury_dbt:
+    +severity: warn  # Set all custom tests to warn by default
+    assert_data_quality_issues_within_threshold:
+      +severity: warn
+
+models:
+  ebury_dbt:
+    staging:
+      +materialized: view
+      +schema: staging
+    marts:
+      +materialized: table
+      +schema: marts
+      +tags: ['marts']
+      core:
+        +schema: marts_core
+        +tags: ['core']
+      marketing:
+        +schema: marts_marketing
+        +tags: ['marketing']
+

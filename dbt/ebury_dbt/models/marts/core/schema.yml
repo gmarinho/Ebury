@@ -1,0 +1,116 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: Customer dimension table containing unique customers and their registration date derived from first purchase
+    columns:
+      - name: customer_id
+        description: Unique identifier for each customer
+        tests:
+          - not_null
+          - unique
+      - name: registration_date
+        description: Date of the customer's first transaction in the system
+        tests:
+          - not_null
+
+  - name: dim_dates
+    description: Date dimension table with calendar attributes from 2000 to 2100
+    columns:
+      - name: date_id
+        description: Date value serving as unique identifier
+        tests:
+          - not_null
+          - unique
+      - name: year
+        description: Year extracted from the date
+      - name: quarter
+        description: Quarter of the year (1-4)
+      - name: month
+        description: Month number (1-12)
+      - name: month_name
+        description: Full name of the month
+      - name: day
+        description: Day of the month (1-31)
+      - name: day_of_week
+        description: Day of week (0-6, Sunday = 0)
+      - name: day_of_week_iso
+        description: ISO day of week (1-7, Monday = 1)
+      - name: day_name
+        description: Full name of the day
+      - name: day_of_year
+        description: Day number within the year (1-366)
+      - name: week_of_year
+        description: Week number within the year
+      - name: week_start_date
+        description: Start date of the week
+      - name: month_start_date
+        description: First day of the month
+      - name: quarter_start_date
+        description: First day of the quarter
+      - name: year_start_date
+        description: First day of the year
+      - name: month_end_date
+        description: Last day of the month
+
+  - name: dim_products
+    description: Product dimension table with aggregated product information
+    columns:
+      - name: product_id
+        description: Unique identifier for each product
+        tests:
+          - not_null
+          - unique
+      - name: product_name
+        description: Name of the product
+        tests:
+          - not_null
+      - name: avg_price
+        description: Average price of the product across all transactions
+      - name: first_purchase_date
+        description: Date of the first purchase of this product
+
+  - name: fct_product_sales
+    description: Fact table containing product sales transactions with data quality flags
+    columns:
+      - name: transaction_id
+        description: Unique identifier for each transaction
+        tests:
+          - not_null
+          - unique
+      - name: product_id
+        description: Foreign key to dim_products
+        tests:
+          - relationships:
+              to: ref('dim_products')
+              field: product_id
+              severity: warn
+              where: "product_id is not null"
+      - name: customer_id
+        description: Foreign key to dim_customers
+        tests:
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_id
+              severity: warn
+              where: "customer_id is not null"
+      - name: date_id
+        description: Foreign key to dim_dates (transaction date)
+        tests:
+          - relationships:
+              to: ref('dim_dates')
+              field: date_id
+              severity: warn
+              where: "date_id is not null"
+      - name: purchased_quantity
+        description: Quantity of products purchased in the transaction
+      - name: transaction_tax
+        description: Tax amount applied to the transaction
+      - name: paid_value
+        description: Total price paid for the transaction
+      - name: has_missing_dimension
+        description: Flag indicating if customer_id, product_id, or transaction_date is null
+      - name: has_missing_monetary_value
+        description: Flag indicating if tax or price is null
+      - name: has_data_quality_issue
+        description: Flag indicating any data quality issues (missing dimensions, values, or quantity)

@@ -1,0 +1,12 @@
+ebury_dbt:
+  outputs:
+    dev:
+      type: postgres
+      host: postgres-dwh
+      port: 5432
+      user: "{{ env_var('DWH_POSTGRES_USER') }}"
+      password: "{{ env_var('DWH_POSTGRES_PASSWORD') }}"
+      dbname: "{{ env_var('DWH_POSTGRES_DB') }}"
+      schema: public
+      threads: 4
+  target: dev

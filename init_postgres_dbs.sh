@@ -1,0 +1,22 @@
+#!/bin/bash
+set -e
+
+# Create loader user (analytics_user already exists as POSTGRES_USER)
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-EOSQL
+    CREATE USER ${RAW_POSTGRES_USER} WITH PASSWORD '${RAW_POSTGRES_PASSWORD}';
+EOSQL
+
+# Create raw schema in the analytics database
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-EOSQL
+    CREATE SCHEMA IF NOT EXISTS raw;
+    
+    -- Loader permissions (write access to raw schema)
+    GRANT ALL ON SCHEMA raw TO ${RAW_POSTGRES_USER};
+    ALTER DEFAULT PRIVILEGES IN SCHEMA raw GRANT ALL ON TABLES TO ${RAW_POSTGRES_USER};
+    ALTER DEFAULT PRIVILEGES IN SCHEMA raw GRANT ALL ON SEQUENCES TO ${RAW_POSTGRES_USER};
+    
+    -- Analytics user (POSTGRES_USER) permissions (read access to raw schema)
+    GRANT USAGE ON SCHEMA raw TO ${POSTGRES_USER};
+    ALTER DEFAULT PRIVILEGES IN SCHEMA raw GRANT SELECT ON TABLES TO ${POSTGRES_USER};
+    ALTER DEFAULT PRIVILEGES FOR USER ${RAW_POSTGRES_USER} IN SCHEMA raw GRANT SELECT ON TABLES TO ${POSTGRES_USER};
+EOSQL

@@ -1,0 +1,75 @@
+version: 2
+
+models:
+  - name: stg_application__customer_transactions
+    description: Staging model for customer transactions with data cleaning and type conversion
+    columns:
+      - name: transaction_id
+        description: Unique identifier for each transaction
+        tests:
+          - not_null
+          - unique
+      
+      - name: customer_id
+        description: Identifier for the customer who made the transaction
+        tests:
+          - not_null:
+              severity: warn
+      
+      - name: product_id
+        description: Identifier for the product purchased
+        tests:
+          - not_null:
+              severity: warn
+      
+      - name: product_name
+        description: Name of the product
+        tests:
+          - not_null:
+              severity: warn
+      
+      - name: price
+        description: Price of the product at time of transaction
+        tests:
+          - not_null:
+              severity: warn
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              row_condition: "price is not null"
+              severity: warn
+      
+      - name: quantity
+        description: Quantity of products purchased
+        tests:
+          - not_null:
+              severity: warn
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              row_condition: "quantity is not null"
+              severity: warn
+      
+      - name: tax
+        description: Tax amount applied to the transaction
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              row_condition: "tax is not null"
+              severity: warn
+      
+      - name: transaction_date
+        description: Date when the transaction occurred
+        tests:
+          - not_null:
+              severity: warn
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: "'2000-01-01'"
+              max_value: "current_date + interval '1 day'"
+              severity: warn
+      
+      - name: _load_timestamp
+        description: Timestamp when the record was loaded into the database
+        tests:
+          - not_null
+      
+      - name: _is_latest
+        description: Boolean flag indicating if this is the latest version of the transaction (deduplication flag)

@@ -1,0 +1,47 @@
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Airflow
+airflow/logs/*
+!airflow/logs/.gitkeep
+airflow-webserver.pid
+
+# Environment variables
+.env
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# uv
+.python-version.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker volumes
+postgres-db-volume/
+
+# Python
+*.egg-info/
+dist/
+build/
+
+#dbt
+dbt_packages/
+dbt/**/logs
+dbt/**/target
+*.user.yml
+*package-lock.yml
+

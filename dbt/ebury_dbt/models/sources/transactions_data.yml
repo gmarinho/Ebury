@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: customer_transactions
+        description: "Raw customer transaction data loaded from CSV"
+        identifier: customer_transactions
