@@ -232,6 +232,14 @@ git commit -m "your message"
 - SQL (dbt): SQLFluff with PostgreSQL dialect
 - dbt models: Description and documentation validation
 
+### Continuous Integration
+
+GitHub Actions CI pipeline runs on every push and pull request:
+
+- **Code Quality** - Runs all pre-commit hooks (ruff, sqlfluff, dbt-checkpoint)
+
+See [.github/workflows/ci.yml](.github/workflows/ci.yml) for configuration.
+
 ## Cleanup
 
 To completely remove all containers, volumes, and data:
