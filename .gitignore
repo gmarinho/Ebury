@@ -40,7 +40,8 @@ build/
 
 #dbt
 dbt_packages/
-dbt/**/logs
+dbt/**/logs/
 dbt/**/target
 *.user.yml
 *package-lock.yml
+*dbt.log
