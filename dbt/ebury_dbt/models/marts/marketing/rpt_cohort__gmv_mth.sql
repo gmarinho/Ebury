@@ -40,8 +40,8 @@ cohort_transactions as (
         t.product_id,
         t.gmv,
         t.transaction_date - c.cohort_month as days_since_cohort
-    from transaction_gmv t
-    inner join customer_cohorts c
+    from transaction_gmv as t
+    inner join customer_cohorts as c
         on t.customer_id = c.customer_id
 
 ),

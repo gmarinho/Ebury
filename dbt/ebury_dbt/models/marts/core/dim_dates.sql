@@ -1,5 +1,5 @@
 with date_spine as (
-    select 
+    select
         ('2000-01-01'::date + interval '1 day' * generate_series) as date_day
     from generate_series(0, 36600)
 ),
@@ -26,4 +26,5 @@ enriched as (
     where date_day < '2100-01-01'::date
 
 )
+
 select * from enriched

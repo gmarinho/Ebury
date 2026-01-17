@@ -1,8 +1,8 @@
 /*
     This test monitors the percentage of rows with data quality issues
-    and warns if it exceeds the mean + 1 standard deviation based on 
+    and warns if it exceeds the mean + 1 standard deviation based on
     historical daily averages from the past 30 days.
-    
+
     The test will:
     1. Calculate daily percentage of bad rows over the past 30 days
     2. Compute mean and standard deviation
@@ -56,8 +56,8 @@ threshold_check as (
         t.bad_rows_percentage > (s.mean_bad_pct + coalesce(s.stddev_bad_pct, 0)) as exceeds_threshold,
         t.total_rows as current_total_rows,
         t.bad_rows as current_bad_rows
-    from today_metrics t
-    cross join stats s
+    from today_metrics as t
+    cross join stats as s
 )
 
 -- Return results only if threshold is exceeded (test fails = warning triggered)
@@ -69,8 +69,9 @@ select
     current_total_rows,
     current_bad_rows,
     days_with_data,
-    'Data quality issues (' || current_bad_pct || '%) exceed threshold (' || 
-    round(upper_threshold, 2) || '%) based on ' || days_with_data || ' days of history' as warning_message
+    'Data quality issues (' || current_bad_pct || '%) exceed threshold ('
+    || round(upper_threshold, 2) || '%) based on ' || days_with_data || ' days of history' as warning_message
 from threshold_check
-where exceeds_threshold
+where
+    exceeds_threshold
     and days_with_data >= 7  -- Only run if we have at least 7 days of historical data
