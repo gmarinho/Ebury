@@ -11,6 +11,37 @@ dependencies = [
 ]
 
 [tool.uv]
-dev-dependencies = []
+dev-dependencies = [
+    "pre-commit>=4.5.1",
+    "ruff>=0.14.13",
+    "sqlfluff>=4.0.0",
+    "sqlfluff-templater-dbt>=4.0.0",
+]
 
 package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "N",   # pep8-naming
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "SIM", # flake8-simplify
+]
+ignore = [
+    "E501", # line too long (handled by formatter)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"airflow/dags/*" = ["F401"]  # Allow unused imports in DAG files
+
+[tool.ruff.lint.isort]
+known-first-party = ["airflow"]

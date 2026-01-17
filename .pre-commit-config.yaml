@@ -1,0 +1,46 @@
+repos:
+  # General file checks
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+        args: ['--unsafe']  # Allow custom tags in dbt yml files
+      - id: check-added-large-files
+        args: ['--maxkb=1000']
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: mixed-line-ending
+
+  # Python linting with ruff
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.1.9
+    hooks:
+      - id: ruff
+        args: [--fix, --exit-non-zero-on-fix]
+        files: ^airflow/
+      - id: ruff-format
+        files: ^airflow/
+
+  # SQL linting with sqlfluff (dbt dialect)
+  - repo: https://github.com/sqlfluff/sqlfluff
+    rev: 3.0.0
+    hooks:
+      - id: sqlfluff-lint
+        files: ^dbt/.*\.sql$
+        args: [--dialect, postgres, --disable-progress-bar]
+      - id: sqlfluff-fix
+        files: ^dbt/.*\.sql$
+        args: [--dialect, postgres, --disable-progress-bar]
+
+  # dbt-specific checks
+  - repo: https://github.com/dbt-checkpoint/dbt-checkpoint
+    rev: v1.2.1
+    hooks:
+      - id: check-model-has-description
+        files: ^dbt/ebury_dbt/models/.*\.yml$
+        args: ["--manifest", "dbt/ebury_dbt/target/manifest.json"]
+      - id: check-model-columns-have-desc
+        files: ^dbt/ebury_dbt/models/.*\.yml$
+        args: ["--manifest", "dbt/ebury_dbt/target/manifest.json"]
