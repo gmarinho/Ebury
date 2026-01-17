@@ -36,4 +36,3 @@ models:
       marketing:
         +schema: marts_marketing
         +tags: ['marketing']
-

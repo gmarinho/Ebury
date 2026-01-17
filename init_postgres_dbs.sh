@@ -9,12 +9,12 @@ EOSQL
 # Create raw schema in the analytics database
 psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-EOSQL
     CREATE SCHEMA IF NOT EXISTS raw;
-    
+
     -- Loader permissions (write access to raw schema)
     GRANT ALL ON SCHEMA raw TO ${RAW_POSTGRES_USER};
     ALTER DEFAULT PRIVILEGES IN SCHEMA raw GRANT ALL ON TABLES TO ${RAW_POSTGRES_USER};
     ALTER DEFAULT PRIVILEGES IN SCHEMA raw GRANT ALL ON SEQUENCES TO ${RAW_POSTGRES_USER};
-    
+
     -- Analytics user (POSTGRES_USER) permissions (read access to raw schema)
     GRANT USAGE ON SCHEMA raw TO ${POSTGRES_USER};
     ALTER DEFAULT PRIVILEGES IN SCHEMA raw GRANT SELECT ON TABLES TO ${POSTGRES_USER};

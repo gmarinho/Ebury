@@ -44,4 +44,3 @@ dbt/**/logs
 dbt/**/target
 *.user.yml
 *package-lock.yml
-

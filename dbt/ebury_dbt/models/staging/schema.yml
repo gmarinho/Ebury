@@ -9,25 +9,25 @@ models:
         tests:
           - not_null
           - unique
-      
+
       - name: customer_id
         description: Identifier for the customer who made the transaction
         tests:
           - not_null:
               severity: warn
-      
+
       - name: product_id
         description: Identifier for the product purchased
         tests:
           - not_null:
               severity: warn
-      
+
       - name: product_name
         description: Name of the product
         tests:
           - not_null:
               severity: warn
-      
+
       - name: price
         description: Price of the product at time of transaction
         tests:
@@ -37,7 +37,7 @@ models:
               min_value: 0
               row_condition: "price is not null"
               severity: warn
-      
+
       - name: quantity
         description: Quantity of products purchased
         tests:
@@ -47,7 +47,7 @@ models:
               min_value: 0
               row_condition: "quantity is not null"
               severity: warn
-      
+
       - name: tax
         description: Tax amount applied to the transaction
         tests:
@@ -55,7 +55,7 @@ models:
               min_value: 0
               row_condition: "tax is not null"
               severity: warn
-      
+
       - name: transaction_date
         description: Date when the transaction occurred
         tests:
@@ -65,11 +65,14 @@ models:
               min_value: "'2000-01-01'"
               max_value: "current_date + interval '1 day'"
               severity: warn
-      
+
       - name: _load_timestamp
         description: Timestamp when the record was loaded into the database
         tests:
           - not_null
-      
+
       - name: _is_latest
         description: Boolean flag indicating if this is the latest version of the transaction (deduplication flag)
+
+      - name: _is_latest_load
+        description: Boolean flag indicating if this is the latest load of the ingestion pipeline
