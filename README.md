@@ -191,6 +191,112 @@ docker exec -it ebury-postgres-dwh-1 psql -U analytics_user -d analytics
 
 ## Development Workflow
 
+### Git Workflow
+
+This project follows a **trunk-based development** approach:
+
+1. **Create a feature branch** from `master`:
+   ```bash
+   git checkout master
+   git pull origin master
+   git checkout -b feature-ticket-name
+   ```
+2. **Make your changes** and commit
+
+3. **Push your branch** and **open a Pull Request**:
+   ```bash
+   git push origin feature-ticket-name
+   ```
+
+4. **After PR approval**, merge to `master`:
+   - Merges to master trigger production deployments via Airflow
+
+### dbt Development Workflow
+
+The project is configured with three environments:
+- **dev**: Developer-specific schema (manual local testing)
+- **ci**: Automated validation schema (future CI/CD integration)
+- **prod**: Production schema (deployed via Airflow)
+
+#### Recommended Local Development Process
+
+**1. Work in the dev environment:**
+
+The dev target is the default, so all dbt commands run against the `dev` schema:
+
+```bash
+cd dbt/ebury_dbt
+
+# Install dbt dependencies
+dbt deps --profiles-dir ../
+
+# Test connection
+dbt debug --profiles-dir ../
+
+# Run your models
+dbt run --profiles-dir ../
+
+# Test your models
+dbt test --profiles-dir ../
+```
+
+**2. Before opening a PR - Validate changes against modified models only:**
+
+To ensure your changes work correctly and don't break existing models, follow these steps:
+
+```bash
+cd dbt/ebury_dbt
+
+# Step 1: Compile master branch to get baseline state
+git checkout master
+dbt compile --profiles-dir ../ --target prod
+mkdir -p ../../artifacts
+cp target/manifest.json ../../artifacts/manifest.json
+git checkout your-feature-branch
+
+# Step 2: Recreate dev schema for a clean environment
+# Connect to your local PostgreSQL and run:
+``` sql
+DROP SCHEMA IF EXISTS dev CASCADE;
+DROP SCHEMA IF EXISTS dev CASCADE;
+CREATE SCHEMA dev;
+```
+# Step 3: Build only modified models in CI environment
+dbt build --profiles-dir ../ --target dev --select state:modified+1 --defer --state ../../artifacts
+```
+
+This approach:
+- Compiles the production (master) state as a baseline
+- Tests your changes in an isolated CI schema
+- Only builds/tests models that changed and their immediate downstream dependencies (+1)
+- Defers to production for unchanged upstream dependencies (faster testing)
+
+**3. Open Pull Request:**
+
+Once local validation passes, open your PR. The GitHub Actions pipeline will run code quality checks.
+
+**4. After merge to master:**
+
+The Airflow DAG will pick your code changes in the next scheduled run
+
+#### Why This Workflow?
+
+- **Isolation**: Dev and CI schemas prevent conflicts between developers and testing
+- **Efficiency**: State-based selection (`state:modified+1`) allows building what changed and having a slim CI.
+- **Safety**: Deferral to prod ensures unchanged dependencies aren't rebuilt and tested unnecessarily.
+- **Production Control**: Airflow handles prod deployments with proper orchestration
+
+### Future Enhancement: Automated CI Validation
+
+The recommended dbt validation workflow described above is currently manual. In the future, this could be automated in GitHub Actions with a PostgreSQL service container to:
+
+1. Compile master branch and save manifest
+2. Drop/recreate CI schema
+3. Run `dbt build -s state:modified+1 --defer` with CI target
+4. On merge, deploy to prod with state-based selection
+
+This isn't implemented yet since the current setup uses a local Airflow instance that GitHub Actions cannot access.
+
 ### Using uv for dependency management
 
 **Adding new dependencies:**

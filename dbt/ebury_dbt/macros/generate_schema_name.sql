@@ -7,7 +7,11 @@
 
     {%- else -%}
 
-        {{ custom_schema_name | trim }}
+        {%- if target.name in ['dev', 'ci'] -%}
+            {{ target.schema }}_{{ custom_schema_name | trim }}
+        {%- else -%}
+            {{ custom_schema_name | trim }}
+        {%- endif -%}
 
     {%- endif -%}
 

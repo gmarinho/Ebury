@@ -23,28 +23,28 @@ dag = DAG(
 # Test dbt connection
 dbt_debug = BashOperator(
     task_id="dbt_debug",
-    bash_command="cd /opt/airflow/dbt/ebury_dbt && dbt debug --profiles-dir /opt/airflow/dbt",
+    bash_command="cd /opt/airflow/dbt/ebury_dbt && dbt debug --profiles-dir /opt/airflow/dbt --target prod",
     dag=dag,
 )
 
 # Run dbt models
 dbt_run = BashOperator(
     task_id="dbt_run",
-    bash_command="cd /opt/airflow/dbt/ebury_dbt && dbt run --profiles-dir /opt/airflow/dbt",
+    bash_command="cd /opt/airflow/dbt/ebury_dbt && dbt run --profiles-dir /opt/airflow/dbt --target prod",
     dag=dag,
 )
 
 # Test dbt models
 dbt_test = BashOperator(
     task_id="dbt_test",
-    bash_command="cd /opt/airflow/dbt/ebury_dbt && dbt test --profiles-dir /opt/airflow/dbt",
+    bash_command="cd /opt/airflow/dbt/ebury_dbt && dbt test --profiles-dir /opt/airflow/dbt --target prod",
     dag=dag,
 )
 
 # Generate dbt documentation
 dbt_docs = BashOperator(
     task_id="dbt_docs_generate",
-    bash_command="cd /opt/airflow/dbt/ebury_dbt && dbt docs generate --profiles-dir /opt/airflow/dbt",
+    bash_command="cd /opt/airflow/dbt/ebury_dbt && dbt docs generate --profiles-dir /opt/airflow/dbt --target prod",
     dag=dag,
 )
 
