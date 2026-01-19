@@ -48,6 +48,18 @@ A second Airflow DAG (`dbt_dag`) runs dbt commands to transform and model the in
 
 Other data modelling approach considered was the Entity Centric Modeling, which would create not actual facts and dimensions, but model the entities around the business process. For the given data, the entities identified would be Customers, Products, and Orders. Around these entities, metrics would be already created, as an example, for customers, it could be first purchase, total spent, average order value, products and so on. It's possible to derive this data from the dimensional model itself, as these entities related tables could be considered as OBT derived from a traditional star schema.
 
+> **⚠️ SECURITY WARNING: LOCAL DEVELOPMENT ONLY**
+>
+> This repository contains a `.env` file with hardcoded passwords committed to version control. **THIS IS ONLY ACCEPTABLE BECAUSE THIS IS A LOCAL DEVELOPMENT EXAMPLE.**
+>
+> **NEVER commit passwords, API keys, or any sensitive credentials to version control in real projects.** Always use:
+> - Environment variables set at runtime
+> - Secret management systems (AWS Secrets Manager, HashiCorp Vault, etc.)
+> - `.env` files that are properly gitignored
+> - CI/CD platform secret stores (GitHub Secrets, GitLab CI/CD Variables, etc.)
+>
+> The credentials in this project are intentionally simple (e.g., `airflow`/`airflow`) for demonstration purposes only and should not be used in any production or shared environment.
+
 
 ## Project Structure
 
@@ -161,34 +173,6 @@ Use any PostgreSQL client:
 - **User**: `airflow`
 - **Password**: `airflow`
 
-## Useful Commands
-
-```bash
-# Start services
-docker-compose up -d
-
-# Stop services
-docker-compose down
-
-# Stop and remove volumes (fresh start)
-docker-compose down -v
-
-# View logs
-docker-compose logs -f
-
-# View logs for specific service
-docker-compose logs -f airflow-scheduler
-
-# Restart a service
-docker-compose restart airflow-webserver
-
-# Access Airflow CLI
-docker exec -it airflow-webserver airflow version
-
-# Access PostgreSQL
-docker exec -it ebury-postgres-dwh-1 psql -U analytics_user -d analytics
-```
-
 ## Development Workflow
 
 ### Git Workflow
@@ -225,6 +209,9 @@ The project is configured with three environments:
 The dev target is the default, so all dbt commands run against the `dev` schema:
 
 ```bash
+# Load environment variables from .env file (required for dbt profiles)
+export $(grep -v '^#' .env | xargs)
+
 cd dbt/ebury_dbt
 
 # Install dbt dependencies
@@ -345,6 +332,34 @@ GitHub Actions CI pipeline runs on every push and pull request:
 - **Code Quality** - Runs all pre-commit hooks (ruff, sqlfluff, dbt-checkpoint)
 
 See [.github/workflows/ci.yml](.github/workflows/ci.yml) for configuration.
+
+## Useful Commands
+
+```bash
+# Start services
+docker-compose up -d
+
+# Stop services
+docker-compose down
+
+# Stop and remove volumes (fresh start)
+docker-compose down -v
+
+# View logs
+docker-compose logs -f
+
+# View logs for specific service
+docker-compose logs -f airflow-scheduler
+
+# Restart a service
+docker-compose restart airflow-webserver
+
+# Access Airflow CLI
+docker exec -it airflow-webserver airflow version
+
+# Access PostgreSQL
+docker exec -it ebury-postgres-dwh-1 psql -U analytics_user -d analytics
+```
 
 ## Cleanup
 

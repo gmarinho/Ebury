@@ -25,6 +25,10 @@ services:
       RAW_POSTGRES_USER: ${RAW_POSTGRES_USER}
       RAW_POSTGRES_PASSWORD: ${RAW_POSTGRES_PASSWORD}
       RAW_POSTGRES_DB: ${RAW_POSTGRES_DB}
+      DEV_POSTGRES_USER: ${DEV_POSTGRES_USER}
+      DEV_POSTGRES_PASSWORD: ${DEV_POSTGRES_PASSWORD}
+      CI_POSTGRES_USER: ${CI_POSTGRES_USER}
+      CI_POSTGRES_PASSWORD: ${CI_POSTGRES_PASSWORD}
     volumes:
       - postgres-dwh-volume:/var/lib/postgresql/data
       - ./init_postgres_dbs.sh:/docker-entrypoint-initdb.d/init_postgres_dbs.sh
