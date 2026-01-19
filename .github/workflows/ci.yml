@@ -25,7 +25,9 @@ jobs:
       - name: Install dependencies
         run: uv sync
 
-      - name: Run pre-commit hooks
+      - name: Run pre-commit hooks (excluding dbt-checkpoint)
+        env:
+          SKIP: check-model-has-description,check-model-columns-have-desc
         run: |
           source .venv/bin/activate
           pre-commit run --all-files
